@@ -24,6 +24,33 @@ local clear, redeem, slicedfn51, listen, Frame2, Frame3, TextButton, sliced101, 
 local sliced104, sliced105, sliced106, start, sliced107, sliced108
 local aiEnabled, openFeedOnHit, riddlerModel, questionLabel
 
+local questionHistory = {}
+local lastQuestionFragment = nil
+
+local function appendQuestionText(fragment)
+	if not questionLabel then
+		return
+	end
+	local clean = tostring(fragment or ""):gsub("^%s+", ""):gsub("%s+$", "")
+	if clean == "" then
+		return
+	end
+	if clean == lastQuestionFragment then
+		return
+	end
+	lastQuestionFragment = clean
+	questionHistory[#questionHistory + 1] = clean
+	questionLabel.Text = table.concat(questionHistory, " ")
+end
+
+local function resetQuestionText()
+	questionHistory = {}
+	lastQuestionFragment = nil
+	if questionLabel then
+		questionLabel.Text = "waiting..."
+	end
+end
+
 do  -- LEAKED BY SLICED | discord.gg/pubmethod
 	local visible, showKeybinds, slicedfn52, Settings, Frame4, Frame5, words
 	do
@@ -3471,9 +3498,7 @@ do  -- LEAKED BY SLICED | discord.gg/pubmethod
 			end)
 			clear.MouseButton1Click:Connect(function()
 				TextBox.Text = ""
-				if questionLabel then
-					questionLabel.Text = "waiting..."
-				end
+				resetQuestionText()
 				sliced93 = nil
 				tbl19 = {}
 				slicedfn50(flag20 and "listening for questions" or "cleared", flag20 and "ok" or "idle")
@@ -3738,9 +3763,7 @@ do
 			end  -- LEAKED BY SLICED | discord.gg/pubmethod
 			local sliced110 = slicedfn33(tostring(sliced109[1] or ""))
 			if sliced110 ~= "" then
-				if questionLabel then
-					questionLabel.Text = sliced110
-				end
+				appendQuestionText(sliced110)
 				if slicedfn64(sliced110) then
 					return
 				end
