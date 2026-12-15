@@ -3972,14 +3972,3 @@ do
 		end
 	end
 end
-slicedfn60(flag20)
-if sliced94 or flag22 then
-	slicedfn50("listening for questions", "ok")
-else
-	slicedfn50("listening for questions", "ok")  -- LEAKED BY SLICED
-slicedfn60(flag20)
-if sliced94 or flag22 then
-	slicedfn50("listening for questions", "ok")
-else
-	slicedfn50("listening for questions", "ok")  -- LEAKED BY SLICED
-end
