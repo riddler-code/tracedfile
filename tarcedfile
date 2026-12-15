@@ -9,7 +9,7 @@
 |  $$$$$$/| $$$$$$$$ /$$$$$$|  $$$$$$/| $$$$$$$$| $$$$$$$/
  \______/ |________/|______/ \______/ |________/|_______/
 
-   [ COMBINED RIDDLER COMPACT + FULL ORIGINAL FEATURES ]
+  [ COMBINED RIDDLER + FALLING PETALS + TRIMMED BOTTOM ]
 
 ]]
 
@@ -89,7 +89,6 @@ local openFeedOnHit = cfgBool("openFeedOnHit", false)
 
 local spamSpeeds = { MAX = 0.15 }
 local spamDelay = spamSpeeds[cfgStr("speed", "MAX")] or spamSpeeds.MAX
-local wordMode = cfgBool("wordMode", false)
 local confirmRetryDelay = 0.45
 local listening = false
 local autoRedeem = cfgBool("autoRedeem", true)
@@ -108,10 +107,9 @@ local notifyRemote = nil
 local scanFallbackActive = false
 local autoListen = cfgBool("autoListen", true)
 local spamOnListen = cfgBool("spamOnListen", true)
-local showKeybinds = cfgBool("showKeybinds", keyboardEnabled)
 local ignoreSystem = cfgBool("ignoreSystem", true)
 local minimized = false
-local mainFullHeight = 496
+local mainFullHeight = 466 -- Dipotong pas di bawah baris MODEL
 
 _G.__RdmDuo = cfgBool("duo", false)
 _G.__RdmAIEnabled = aiEnabled
@@ -637,6 +635,8 @@ local palette = {
 	acc = Color3.fromRGB(236, 86, 174),
 	acc2 = Color3.fromRGB(168, 46, 116),
 	accHi = Color3.fromRGB(255, 132, 212),
+	petal = Color3.fromRGB(255, 145, 210),
+	petalSoft = Color3.fromRGB(215, 95, 170),
 	txt = Color3.fromRGB(242, 242, 255),
 	sub = Color3.fromRGB(162, 168, 192),
 	ok = Color3.fromRGB(64, 205, 115),
@@ -683,6 +683,61 @@ local function makeLabel(txt, sz, col, font, align, parent)
 	}, parent)
 end
 
+-- Efek background bunga / kelopak berjatuhan di dalam jendela
+local petalActive = true
+local function attachFallingPetals(targetWin, count)
+	local layer = makeInst("Frame", {
+		Name = "FallingPetalsBg",
+		Size = UDim2.fromScale(1, 1),
+		Position = UDim2.fromOffset(0, 0),
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		ZIndex = 0,
+		ClipsDescendants = true,
+	}, targetWin)
+
+	local total = count or 14
+	local rng = Random.new(os.clock() * 1000 % 100000)
+
+	for i = 1, total do
+		task.spawn(function()
+			task.wait(rng:NextNumber(0, 2.5))
+			while layer.Parent and petalActive do
+				local w = math.max(layer.AbsoluteSize.X, 260)
+				local h = math.max(layer.AbsoluteSize.Y, 320)
+				local sizePx = rng:NextInteger(7, 13)
+				local startX = rng:NextNumber(8, w - 16)
+				local driftX = rng:NextNumber(-28, 28)
+				local dur = rng:NextNumber(3.4, 6.2)
+				local rotStart = rng:NextNumber(-45, 45)
+				local rotEnd = rotStart + rng:NextNumber(-130, 130)
+
+				local petal = makeInst("Frame", {
+					Size = UDim2.fromOffset(sizePx, math.floor(sizePx * 0.72)),
+					Position = UDim2.fromOffset(startX, -sizePx - 6),
+					Rotation = rotStart,
+					BackgroundColor3 = (i % 2 == 0) and palette.petal or palette.petalSoft,
+					BackgroundTransparency = rng:NextNumber(0.35, 0.68),
+					BorderSizePixel = 0,
+					ZIndex = 0,
+				}, layer)
+				addCorner(petal, math.floor(sizePx * 0.5))
+
+				local tw = TweenService:Create(petal, TweenInfo.new(dur, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), {
+					Position = UDim2.fromOffset(math.clamp(startX + driftX, 4, w - 12), h + 14),
+					Rotation = rotEnd,
+					BackgroundTransparency = 0.88,
+				})
+				tw:Play()
+				tw.Completed:Wait()
+				if petal.Parent then
+					petal:Destroy()
+				end
+			end
+		end)
+	end
+end
+
 local function attachDrag(handle, target)
 	local dragging = false
 	local startInp, startPos
@@ -704,7 +759,7 @@ local function attachDrag(handle, target)
 	end)
 end
 
-local function makeWindow(name, w, h, titleText)
+local function makeWindow(name, w, h, titleText, petalCount)
 	local win = makeInst("Frame", {
 		Name = name,
 		Size = UDim2.fromOffset(w, h),
@@ -715,7 +770,7 @@ local function makeWindow(name, w, h, titleText)
 	})
 	addCorner(win, 14)
 	makeInst("UIGradient", {
-		Color = ColorSequence.new(Color3.fromRGB(26, 14, 28), Color3.fromRGB(7, 6, 11)),
+		Color = ColorSequence.new(Color3.fromRGB(28, 12, 28), Color3.fromRGB(7, 6, 11)),
 		Rotation = 90,
 	}, win)
 	addStroke(win, palette.acc, 1.5, 0.35)
@@ -723,17 +778,23 @@ local function makeWindow(name, w, h, titleText)
 		makeInst("UIScale", { Name = "WinScale", Scale = uiScaleValue }, win)
 	end
 
+	attachFallingPetals(win, petalCount or 12)
+
 	local top = makeInst("Frame", {
-		Size = UDim2.new(1, 0, 0, 40),
+		Size = UDim2.new(1, 0, 0, 38),
 		BackgroundColor3 = palette.panel,
+		BackgroundTransparency = 0.08,
 		BorderSizePixel = 0,
+		ZIndex = 2,
 	}, win)
 	addCorner(top, 14)
 	makeInst("Frame", {
 		Size = UDim2.new(1, 0, 0, 14),
 		Position = UDim2.new(0, 0, 1, -14),
 		BackgroundColor3 = palette.panel,
+		BackgroundTransparency = 0.08,
 		BorderSizePixel = 0,
+		ZIndex = 2,
 	}, top)
 
 	local icon = makeInst("ImageLabel", {
@@ -741,6 +802,7 @@ local function makeWindow(name, w, h, titleText)
 		Position = UDim2.new(0, 11, 0.5, -11),
 		BackgroundColor3 = palette.panel2,
 		BorderSizePixel = 0,
+		ZIndex = 3,
 		Image = "rbxthumb://type=Asset&id=124491981850461&w=150&h=150",
 	}, top)
 	addCorner(icon, 11)
@@ -749,6 +811,7 @@ local function makeWindow(name, w, h, titleText)
 	local title = makeLabel(titleText, 13, palette.txt, fBlack, Enum.TextXAlignment.Left, top)
 	title.Size = UDim2.new(1, -205, 1, 0)
 	title.Position = UDim2.fromOffset(40, 0)
+	title.ZIndex = 3
 
 	attachDrag(top, win)
 	return win, top
@@ -763,6 +826,7 @@ local function makeButton(txt, parent)
 		TextColor3 = palette.txt,
 		AutoButtonColor = false,
 		BorderSizePixel = 0,
+		ZIndex = 3,
 	}, parent)
 	addCorner(b, 8)
 	local st = addStroke(b, palette.line, 1, 0.2)
@@ -786,6 +850,7 @@ local function makePrimaryButton(txt, parent)
 		TextColor3 = Color3.fromRGB(255, 255, 255),
 		AutoButtonColor = false,
 		BorderSizePixel = 0,
+		ZIndex = 3,
 	}, parent)
 	addCorner(b, 8)
 	makeInst("UIGradient", {
@@ -803,17 +868,17 @@ end
 
 -- Bersihkan GUI lama jika script dijalankan ulang
 local guiRoot = (gethui and gethui()) or PlayerGui
-local prevGui = guiRoot:FindFirstChild("RiddlerCompact")
+local prevGui = guiRoot:FindFirstChild("RiddlerPetalTrimmed")
 if prevGui then prevGui:Destroy() end
 
 local screenGui = makeInst("ScreenGui", {
-	Name = "RiddlerCompact",
+	Name = "RiddlerPetalTrimmed",
 	ResetOnSpawn = false,
 	ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
 	DisplayOrder = 260,
 }, guiRoot)
 
-local mainWin, mainTop = makeWindow("Main", 322, mainFullHeight, "RIDDLER")
+local mainWin, mainTop = makeWindow("Main", 322, mainFullHeight, "RIDDLER", 18)
 mainWin.Position = UDim2.new(1, -346, 0.5, -math.floor(mainFullHeight / 2))
 if isMobile then
 	mainWin.Position = UDim2.new(1, -math.floor(322 * uiScaleValue) - 8, 0.5, -math.floor(mainFullHeight * uiScaleValue / 2))
@@ -844,25 +909,29 @@ addCorner(makeInst("Frame", {
 	Position = UDim2.new(0.5, -4.5, 0.5, -1),
 	BackgroundColor3 = palette.txt,
 	BorderSizePixel = 0,
+	ZIndex = 4,
 }, btnMin), 1)
 
 local listContainer = makeInst("Frame", {
-	Size = UDim2.new(1, -18, 1, -46),
-	Position = UDim2.fromOffset(9, 42),
+	Size = UDim2.new(1, -18, 1, -44),
+	Position = UDim2.fromOffset(9, 41),
 	BackgroundTransparency = 1,
+	ZIndex = 2,
 }, mainWin)
 
 makeInst("UIListLayout", {
-	Padding = UDim.new(0, 4),
+	Padding = UDim.new(0, 3.5),
 	SortOrder = Enum.SortOrder.LayoutOrder,
 }, listContainer)
 
--- Status banner (ringkas)
+-- Status banner
 local statusFrame = makeInst("Frame", {
-	Size = UDim2.new(1, 0, 0, 26),
+	Size = UDim2.new(1, 0, 0, 25),
 	BackgroundColor3 = palette.panel,
+	BackgroundTransparency = 0.14,
 	BorderSizePixel = 0,
 	LayoutOrder = 1,
+	ZIndex = 2,
 }, listContainer)
 addCorner(statusFrame, 8)
 addStroke(statusFrame, palette.line, 1, 0.35)
@@ -872,6 +941,7 @@ local statusDot = makeInst("Frame", {
 	Position = UDim2.new(0, 10, 0.5, -3.5),
 	BackgroundColor3 = palette.warn,
 	BorderSizePixel = 0,
+	ZIndex = 3,
 }, statusFrame)
 addCorner(statusDot, 3.5)
 
@@ -879,6 +949,7 @@ local statusText = makeLabel("auto listen on - watching for riddles", 10.5, pale
 statusText.Size = UDim2.new(1, -26, 1, 0)
 statusText.Position = UDim2.fromOffset(23, 0)
 statusText.TextTruncate = Enum.TextTruncate.AtEnd
+statusText.ZIndex = 3
 
 local function setStatus(msg, kind)
 	statusText.Text = msg
@@ -893,10 +964,12 @@ end
 
 local function makeSwitch(parent, order, text, initVal, onToggle)
 	local row = makeInst("Frame", {
-		Size = UDim2.new(1, 0, 0, 27),
+		Size = UDim2.new(1, 0, 0, 26),
 		BackgroundColor3 = palette.panel,
+		BackgroundTransparency = 0.14,
 		BorderSizePixel = 0,
 		LayoutOrder = order,
+		ZIndex = 2,
 	}, parent)
 	addCorner(row, 8)
 	local st = addStroke(row, palette.line, 1, 0.35)
@@ -905,12 +978,14 @@ local function makeSwitch(parent, order, text, initVal, onToggle)
 	lbl.Size = UDim2.new(1, -56, 1, 0)
 	lbl.Position = UDim2.fromOffset(11, 0)
 	lbl.TextTruncate = Enum.TextTruncate.AtEnd
+	lbl.ZIndex = 3
 
 	local track = makeInst("Frame", {
 		Size = UDim2.fromOffset(36, 17),
 		Position = UDim2.new(1, -44, 0.5, -8.5),
 		BackgroundColor3 = initVal and palette.acc or palette.panel2,
 		BorderSizePixel = 0,
+		ZIndex = 3,
 	}, row)
 	addCorner(track, 8.5)
 
@@ -919,6 +994,7 @@ local function makeSwitch(parent, order, text, initVal, onToggle)
 		Position = UDim2.new(0, initVal and 21 or 2, 0.5, -6.5),
 		BackgroundColor3 = palette.txt,
 		BorderSizePixel = 0,
+		ZIndex = 4,
 	}, track)
 	addCorner(knob, 6.5)
 
@@ -926,6 +1002,7 @@ local function makeSwitch(parent, order, text, initVal, onToggle)
 		Size = UDim2.fromScale(1, 1),
 		BackgroundTransparency = 1,
 		Text = "",
+		ZIndex = 5,
 	}, row)
 
 	local cur = initVal
@@ -957,10 +1034,12 @@ end)
 
 -- LISTEN - OFF / LISTEN - ON + Keybind [R] [X] + Switch
 local listenRow = makeInst("Frame", {
-	Size = UDim2.new(1, 0, 0, 27),
+	Size = UDim2.new(1, 0, 0, 26),
 	BackgroundColor3 = palette.panel,
+	BackgroundTransparency = 0.14,
 	BorderSizePixel = 0,
 	LayoutOrder = 3,
+	ZIndex = 2,
 }, listContainer)
 addCorner(listenRow, 8)
 local listenStroke = addStroke(listenRow, palette.line, 1, 0.35)
@@ -968,15 +1047,16 @@ local listenStroke = addStroke(listenRow, palette.line, 1, 0.35)
 local listenLbl = makeLabel("LISTEN - OFF", 10.5, palette.sub, fBlack, Enum.TextXAlignment.Left, listenRow)
 listenLbl.Size = UDim2.new(1, -130, 1, 0)
 listenLbl.Position = UDim2.fromOffset(11, 0)
+listenLbl.ZIndex = 3
 
 local listenKeyBtn = makeButton(listenKey and listenKey.Name or "-", listenRow)
-listenKeyBtn.Size = UDim2.fromOffset(30, 20)
-listenKeyBtn.Position = UDim2.new(1, -102, 0.5, -10)
+listenKeyBtn.Size = UDim2.fromOffset(30, 19)
+listenKeyBtn.Position = UDim2.new(1, -102, 0.5, -9.5)
 listenKeyBtn.TextSize = 10
 
 local clearListenKeyBtn = makeButton("X", listenRow)
-clearListenKeyBtn.Size = UDim2.fromOffset(20, 20)
-clearListenKeyBtn.Position = UDim2.new(1, -68, 0.5, -10)
+clearListenKeyBtn.Size = UDim2.fromOffset(20, 19)
+clearListenKeyBtn.Position = UDim2.new(1, -68, 0.5, -9.5)
 clearListenKeyBtn.TextSize = 10
 
 local listenTrack = makeInst("Frame", {
@@ -984,6 +1064,7 @@ local listenTrack = makeInst("Frame", {
 	Position = UDim2.new(1, -44, 0.5, -8.5),
 	BackgroundColor3 = palette.panel2,
 	BorderSizePixel = 0,
+	ZIndex = 3,
 }, listenRow)
 addCorner(listenTrack, 8.5)
 
@@ -992,6 +1073,7 @@ local listenKnob = makeInst("Frame", {
 	Position = UDim2.new(0, 2, 0.5, -6.5),
 	BackgroundColor3 = palette.txt,
 	BorderSizePixel = 0,
+	ZIndex = 4,
 }, listenTrack)
 addCorner(listenKnob, 6.5)
 
@@ -999,14 +1081,17 @@ local listenBtn = makeInst("TextButton", {
 	Size = UDim2.fromScale(1, 1),
 	BackgroundTransparency = 1,
 	Text = "",
+	ZIndex = 5,
 }, listenRow)
 
--- QUESTION Box (dipendekkan agar proporsional seperti 1581_2.png)
+-- QUESTION Box
 local qFrame = makeInst("Frame", {
-	Size = UDim2.new(1, 0, 0, 54),
+	Size = UDim2.new(1, 0, 0, 50),
 	BackgroundColor3 = palette.panel,
+	BackgroundTransparency = 0.14,
 	BorderSizePixel = 0,
 	LayoutOrder = 4,
+	ZIndex = 2,
 }, listContainer)
 addCorner(qFrame, 9)
 addStroke(qFrame, palette.line, 1, 0.35)
@@ -1014,11 +1099,13 @@ addStroke(qFrame, palette.line, 1, 0.35)
 local qLbl = makeLabel("QUESTION", 8.5, palette.acc, fBlack, Enum.TextXAlignment.Left, qFrame)
 qLbl.Size = UDim2.new(1, -16, 0, 10)
 qLbl.Position = UDim2.fromOffset(9, 4)
+qLbl.ZIndex = 3
 
 local questionBox = makeInst("TextBox", {
-	Size = UDim2.new(1, -16, 1, -18),
-	Position = UDim2.fromOffset(8, 15),
+	Size = UDim2.new(1, -16, 1, -17),
+	Position = UDim2.fromOffset(8, 14),
 	BackgroundColor3 = palette.input,
+	BackgroundTransparency = 0.12,
 	Text = "",
 	PlaceholderText = "waiting for riddle or question...",
 	PlaceholderColor3 = palette.sub,
@@ -1031,6 +1118,7 @@ local questionBox = makeInst("TextBox", {
 	ClearTextOnFocus = false,
 	BorderSizePixel = 0,
 	TextXAlignment = Enum.TextXAlignment.Left,
+	ZIndex = 3,
 }, qFrame)
 addCorner(questionBox, 7)
 local qSt = addStroke(questionBox, palette.line, 1, 0.3)
@@ -1041,24 +1129,28 @@ makeInst("UIPadding", {
 	PaddingRight = UDim.new(0, 7),
 }, questionBox)
 
--- ANSWER Box (dipendekkan agar proporsional seperti 1581_2.png)
+-- ANSWER Box
 local aFrame = makeInst("Frame", {
-	Size = UDim2.new(1, 0, 0, 42),
+	Size = UDim2.new(1, 0, 0, 39),
 	BackgroundColor3 = palette.panel,
+	BackgroundTransparency = 0.14,
 	BorderSizePixel = 0,
 	LayoutOrder = 5,
+	ZIndex = 2,
 }, listContainer)
 addCorner(aFrame, 9)
 addStroke(aFrame, palette.acc, 1, 0.35)
 
 local aLbl = makeLabel("ANSWER", 8.5, palette.acc, fBlack, Enum.TextXAlignment.Left, aFrame)
 aLbl.Size = UDim2.new(1, -16, 0, 10)
-aLbl.Position = UDim2.fromOffset(9, 4)
+aLbl.Position = UDim2.fromOffset(9, 3)
+aLbl.ZIndex = 3
 
 local answerBox = makeInst("TextBox", {
-	Size = UDim2.new(1, -16, 0, 21),
-	Position = UDim2.fromOffset(8, 16),
+	Size = UDim2.new(1, -16, 0, 20),
+	Position = UDim2.fromOffset(8, 15),
 	BackgroundColor3 = palette.input,
+	BackgroundTransparency = 0.12,
 	Text = "",
 	PlaceholderText = "answer appears here...",
 	PlaceholderColor3 = palette.sub,
@@ -1068,6 +1160,7 @@ local answerBox = makeInst("TextBox", {
 	ClearTextOnFocus = false,
 	BorderSizePixel = 0,
 	TextXAlignment = Enum.TextXAlignment.Left,
+	ZIndex = 3,
 }, aFrame)
 addCorner(answerBox, 7)
 local aSt = addStroke(answerBox, palette.line, 1, 0.3)
@@ -1080,9 +1173,10 @@ answerBox.FocusLost:Connect(function() doTween(aSt, 0.12, { Color = palette.line
 
 -- COPY | CLEAR | REDEEM
 local btnsRow = makeInst("Frame", {
-	Size = UDim2.new(1, 0, 0, 29),
+	Size = UDim2.new(1, 0, 0, 28),
 	BackgroundTransparency = 1,
 	LayoutOrder = 6,
+	ZIndex = 2,
 }, listContainer)
 makeInst("UIListLayout", {
 	FillDirection = Enum.FillDirection.Horizontal,
@@ -1120,10 +1214,12 @@ end)
 
 -- MODEL selector (FASTER | FAST)
 local modelRow = makeInst("Frame", {
-	Size = UDim2.new(1, 0, 0, 30),
+	Size = UDim2.new(1, 0, 0, 29),
 	BackgroundColor3 = palette.panel,
+	BackgroundTransparency = 0.14,
 	BorderSizePixel = 0,
 	LayoutOrder = 10,
+	ZIndex = 2,
 }, listContainer)
 addCorner(modelRow, 8)
 addStroke(modelRow, palette.line, 1, 0.35)
@@ -1131,12 +1227,14 @@ addStroke(modelRow, palette.line, 1, 0.35)
 local mLbl = makeLabel("MODEL", 10.5, palette.sub, fBlack, Enum.TextXAlignment.Left, modelRow)
 mLbl.Size = UDim2.new(0, 66, 1, 0)
 mLbl.Position = UDim2.fromOffset(11, 0)
+mLbl.ZIndex = 3
 
 local mGroup = makeInst("Frame", {
-	Size = UDim2.fromOffset(176, 21),
-	Position = UDim2.new(1, -184, 0.5, -10.5),
+	Size = UDim2.fromOffset(176, 20),
+	Position = UDim2.new(1, -184, 0.5, -10),
 	BackgroundColor3 = palette.input,
 	BorderSizePixel = 0,
+	ZIndex = 3,
 }, modelRow)
 addCorner(mGroup, 7)
 
@@ -1148,12 +1246,14 @@ local mFaster = makeInst("TextButton", {
 	TextSize = 9.5,
 	AutoButtonColor = false,
 	BorderSizePixel = 0,
+	ZIndex = 4,
 }, mGroup)
 addCorner(mFaster, 6)
 
 local mHint = makeLabel("SMARTER, SLOWER", 6.5, palette.warn, fBlack, Enum.TextXAlignment.Center, mGroup)
 mHint.Size = UDim2.new(0.5, 0, 0, 7)
 mHint.Position = UDim2.new(0.5, 0, 0, -8)
+mHint.ZIndex = 4
 
 local mFast = makeInst("TextButton", {
 	Size = UDim2.new(0.5, -2, 1, -2),
@@ -1163,6 +1263,7 @@ local mFast = makeInst("TextButton", {
 	TextSize = 9.5,
 	AutoButtonColor = false,
 	BorderSizePixel = 0,
+	ZIndex = 4,
 }, mGroup)
 addCorner(mFast, 6)
 
@@ -1180,7 +1281,7 @@ mFast.MouseButton1Click:Connect(function() setModel("FAST") end)
 setModel(modelMode)
 
 -- Jendela LIVE FEED, TEST, dan SETTINGS
-local feedWin, feedTop = makeWindow("Feed", 300, 300, "LIVE FEED")
+local feedWin, feedTop = makeWindow("Feed", 300, 300, "LIVE FEED", 8)
 feedWin.Visible = false
 feedWin.Parent = screenGui
 
@@ -1189,12 +1290,14 @@ local feedDot = makeInst("Frame", {
 	Position = UDim2.new(1, -176, 0.5, -4),
 	BackgroundColor3 = palette.sub,
 	BorderSizePixel = 0,
+	ZIndex = 3,
 }, feedTop)
 addCorner(feedDot, 4)
 
 local caughtLbl = makeLabel("0 caught", 10, palette.sub, fBold, Enum.TextXAlignment.Right, feedTop)
-caughtLbl.Size = UDim2.fromOffset(80, 40)
+caughtLbl.Size = UDim2.fromOffset(80, 38)
 caughtLbl.Position = UDim2.new(1, -166, 0, 0)
+caughtLbl.ZIndex = 3
 
 local feedClearBtn = makeButton("CLEAR", feedTop)
 feedClearBtn.Size = UDim2.fromOffset(40, 20)
@@ -1207,8 +1310,8 @@ feedCloseBtn.Position = UDim2.new(1, -32, 0.5, -10)
 feedCloseBtn.MouseButton1Click:Connect(function() feedWin.Visible = false end)
 
 local feedScroll = makeInst("ScrollingFrame", {
-	Size = UDim2.new(1, -18, 1, -50),
-	Position = UDim2.fromOffset(11, 45),
+	Size = UDim2.new(1, -18, 1, -48),
+	Position = UDim2.fromOffset(11, 43),
 	BackgroundTransparency = 1,
 	BorderSizePixel = 0,
 	ScrollBarThickness = 3,
@@ -1216,12 +1319,14 @@ local feedScroll = makeInst("ScrollingFrame", {
 	ScrollBarImageTransparency = 0.3,
 	CanvasSize = UDim2.new(),
 	AutomaticCanvasSize = Enum.AutomaticSize.Y,
+	ZIndex = 2,
 }, feedWin)
 makeInst("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }, feedScroll)
 
 local emptyFeedLbl = makeLabel("waiting for announcements...", 11, palette.sub, fMed, Enum.TextXAlignment.Center, feedScroll)
 emptyFeedLbl.Size = UDim2.new(1, 0, 0, 34)
 emptyFeedLbl.LayoutOrder = 999
+emptyFeedLbl.ZIndex = 3
 
 local feedItems = {}
 local caughtCount = 0
@@ -1237,8 +1342,10 @@ local function pushFeed(textMsg, extractedCode)
 		Size = UDim2.new(1, -4, 0, 0),
 		AutomaticSize = Enum.AutomaticSize.Y,
 		BackgroundColor3 = palette.panel,
+		BackgroundTransparency = 0.14,
 		BorderSizePixel = 0,
 		LayoutOrder = -caughtCount,
+		ZIndex = 2,
 	}, feedScroll)
 	addCorner(card, 9)
 	addStroke(card, extractedCode and palette.acc or palette.line, 1, extractedCode and 0.3 or 0.5)
@@ -1250,30 +1357,36 @@ local function pushFeed(textMsg, extractedCode)
 	}, card)
 	makeInst("UIListLayout", { Padding = UDim.new(0, 4), SortOrder = Enum.SortOrder.LayoutOrder }, card)
 
-	local meta = makeInst("Frame", { Size = UDim2.new(1, 0, 0, 12), BackgroundTransparency = 1, LayoutOrder = 1 }, card)
+	local meta = makeInst("Frame", { Size = UDim2.new(1, 0, 0, 12), BackgroundTransparency = 1, LayoutOrder = 1, ZIndex = 3 }, card)
 	addCorner(makeInst("Frame", {
 		Size = UDim2.fromOffset(6, 6),
 		Position = UDim2.new(0, 0, 0.5, -3),
 		BackgroundColor3 = extractedCode and palette.acc or palette.sub,
 		BorderSizePixel = 0,
+		ZIndex = 3,
 	}, meta), 3)
-	makeLabel("NOTIFY", 8, palette.acc, fBlack, Enum.TextXAlignment.Left, meta).Position = UDim2.fromOffset(12, 0)
+	local nTag = makeLabel("NOTIFY", 8, palette.acc, fBlack, Enum.TextXAlignment.Left, meta)
+	nTag.Position = UDim2.fromOffset(12, 0)
+	nTag.ZIndex = 3
 	local tm = makeLabel(os.date("%H:%M:%S"), 8, palette.sub, fMed, Enum.TextXAlignment.Right, meta)
 	tm.Size = UDim2.new(0, 60, 1, 0)
 	tm.Position = UDim2.new(1, -60, 0, 0)
+	tm.ZIndex = 3
 
 	local bodyTxt = makeLabel(textMsg, 10, palette.txt, fMed, Enum.TextXAlignment.Left, card)
 	bodyTxt.Size = UDim2.new(1, 0, 0, 0)
 	bodyTxt.AutomaticSize = Enum.AutomaticSize.Y
 	bodyTxt.TextWrapped = true
 	bodyTxt.LayoutOrder = 2
+	bodyTxt.ZIndex = 3
 
 	if extractedCode then
-		local bar = makeInst("Frame", { Size = UDim2.new(1, 0, 0, 22), BackgroundTransparency = 1, LayoutOrder = 3 }, card)
+		local bar = makeInst("Frame", { Size = UDim2.new(1, 0, 0, 22), BackgroundTransparency = 1, LayoutOrder = 3, ZIndex = 3 }, card)
 		local chip = makeLabel(extractedCode, 11.5, palette.acc, fBlack, Enum.TextXAlignment.Center, bar)
 		chip.Size = UDim2.new(0.5, -3, 1, 0)
 		chip.BackgroundColor3 = palette.input
-		chip.BackgroundTransparency = 0
+		chip.BackgroundTransparency = 0.1
+		chip.ZIndex = 3
 		addCorner(chip, 6)
 		addStroke(chip, palette.acc, 1, 0.4)
 
@@ -1314,11 +1427,12 @@ feedClearBtn.MouseButton1Click:Connect(function()
 		emptyFeedLbl = makeLabel("waiting for announcements...", 11, palette.sub, fMed, Enum.TextXAlignment.Center, feedScroll)
 		emptyFeedLbl.Size = UDim2.new(1, 0, 0, 34)
 		emptyFeedLbl.LayoutOrder = 999
+		emptyFeedLbl.ZIndex = 3
 	end
 end)
 
 -- Jendela Test (Fake Notify)
-local testWin, testTop = makeWindow("Test", 300, 166, "FAKE NOTIFY")
+local testWin, testTop = makeWindow("Test", 300, 162, "FAKE NOTIFY", 6)
 testWin.Visible = false
 testWin.Parent = screenGui
 
@@ -1328,15 +1442,17 @@ testCloseBtn.Position = UDim2.new(1, -32, 0.5, -10)
 testCloseBtn.MouseButton1Click:Connect(function() testWin.Visible = false end)
 
 local testBody = makeInst("Frame", {
-	Size = UDim2.new(1, -22, 1, -50),
-	Position = UDim2.fromOffset(11, 45),
+	Size = UDim2.new(1, -22, 1, -48),
+	Position = UDim2.fromOffset(11, 43),
 	BackgroundTransparency = 1,
+	ZIndex = 2,
 }, testWin)
 makeInst("UIListLayout", { Padding = UDim.new(0, 7), SortOrder = Enum.SortOrder.LayoutOrder }, testBody)
 
 local testBox = makeInst("TextBox", {
 	Size = UDim2.new(1, 0, 0, 44),
 	BackgroundColor3 = palette.input,
+	BackgroundTransparency = 0.12,
 	Text = "",
 	PlaceholderText = "type a fake announcement or question...",
 	PlaceholderColor3 = palette.sub,
@@ -1347,11 +1463,12 @@ local testBox = makeInst("TextBox", {
 	ClearTextOnFocus = false,
 	BorderSizePixel = 0,
 	LayoutOrder = 1,
+	ZIndex = 3,
 }, testBody)
 addCorner(testBox, 8)
 addStroke(testBox, palette.line, 1, 0.3)
 
-local testActionRow = makeInst("Frame", { Size = UDim2.new(1, 0, 0, 30), BackgroundTransparency = 1, LayoutOrder = 2 }, testBody)
+local testActionRow = makeInst("Frame", { Size = UDim2.new(1, 0, 0, 30), BackgroundTransparency = 1, LayoutOrder = 2, ZIndex = 2 }, testBody)
 local testCodeBtn = makeButton("TEST CODE", testActionRow)
 testCodeBtn.Size = UDim2.new(0.4, -4, 1, 0)
 local testSendBtn = makePrimaryButton("SEND", testActionRow)
@@ -1382,7 +1499,7 @@ testCodeBtn.MouseButton1Click:Connect(function()
 end)
 
 -- Jendela Settings + Events Block/Unblock
-local settingsWin, settingsTop = makeWindow("Settings", 300, 260, "SETTINGS")
+local settingsWin, settingsTop = makeWindow("Settings", 300, 252, "SETTINGS", 6)
 settingsWin.Visible = false
 settingsWin.Parent = screenGui
 
@@ -1392,9 +1509,10 @@ settingsCloseBtn.Position = UDim2.new(1, -32, 0.5, -10)
 settingsCloseBtn.MouseButton1Click:Connect(function() settingsWin.Visible = false end)
 
 local settingsBody = makeInst("Frame", {
-	Size = UDim2.new(1, -22, 1, -50),
-	Position = UDim2.fromOffset(11, 45),
+	Size = UDim2.new(1, -22, 1, -48),
+	Position = UDim2.fromOffset(11, 43),
 	BackgroundTransparency = 1,
+	ZIndex = 2,
 }, settingsWin)
 makeInst("UIListLayout", { Padding = UDim.new(0, 5), SortOrder = Enum.SortOrder.LayoutOrder }, settingsBody)
 
@@ -1418,8 +1536,9 @@ local duoRow, _, _ = makeSwitch(settingsBody, 4, "DUO MODE (WITH RIDDLER)", _G._
 	cfgSet("duo", v)
 end)
 local duoCountLbl = makeLabel("0/2", 10, palette.sub, fBold, Enum.TextXAlignment.Right, duoRow)
-duoCountLbl.Size = UDim2.fromOffset(44, 27)
+duoCountLbl.Size = UDim2.fromOffset(44, 26)
 duoCountLbl.Position = UDim2.new(1, -90, 0, 0)
+duoCountLbl.ZIndex = 3
 task.spawn(function()
 	while duoRow.Parent do
 		local c = (_G.__RiddlerDuo and 1 or 0) + (_G.__RdmDuo and 1 or 0)
@@ -1430,17 +1549,21 @@ task.spawn(function()
 end)
 
 local evRow = makeInst("Frame", {
-	Size = UDim2.new(1, 0, 0, 28),
+	Size = UDim2.new(1, 0, 0, 27),
 	BackgroundColor3 = palette.panel,
+	BackgroundTransparency = 0.14,
 	BorderSizePixel = 0,
 	LayoutOrder = 5,
+	ZIndex = 2,
 }, settingsBody)
 addCorner(evRow, 8)
 addStroke(evRow, palette.line, 1, 0.35)
-makeLabel("EVENTS", 10.5, palette.sub, fBold, Enum.TextXAlignment.Left, evRow).Position = UDim2.fromOffset(11, 7)
+local evLbl = makeLabel("EVENTS", 10.5, palette.sub, fBold, Enum.TextXAlignment.Left, evRow)
+evLbl.Position = UDim2.fromOffset(11, 6)
+evLbl.ZIndex = 3
 local blockEventsBtn = makeButton(eventTool.ready and "BLOCK ALL" or "UNAVAILABLE", evRow)
-blockEventsBtn.Size = UDim2.fromOffset(88, 20)
-blockEventsBtn.Position = UDim2.new(1, -94, 0.5, -10)
+blockEventsBtn.Size = UDim2.fromOffset(88, 19)
+blockEventsBtn.Position = UDim2.new(1, -94, 0.5, -9.5)
 blockEventsBtn.TextSize = 9
 blockEventsBtn.MouseButton1Click:Connect(function()
 	if not eventTool.ready then
@@ -1474,7 +1597,7 @@ btnTest.MouseButton1Click:Connect(function() openBeside(testWin, 110) end)
 
 btnMin.MouseButton1Click:Connect(function()
 	minimized = not minimized
-	doTween(mainWin, 0.2, { Size = UDim2.fromOffset(322, minimized and 100 or mainFullHeight) })
+	doTween(mainWin, 0.2, { Size = UDim2.fromOffset(322, minimized and 96 or mainFullHeight) })
 end)
 
 -- Fungsi Redeem & AI Solver
@@ -1819,6 +1942,7 @@ if getgenv then
 		return eventTool.Unblock()
 	end
 	getgenv().StopTraced = function()
+		petalActive = false
 		spamming = false
 		listening = false
 		for _, c in ipairs(remoteConns) do pcall(function() c:Disconnect() end) end
