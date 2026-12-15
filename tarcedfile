@@ -22,7 +22,7 @@ local gothamBlack, slicedfn42, slicedfn43, slicedfn44, slicedfn45, slicedfn46, s
 local Main, Frame, Rag, sliced97, sliced98, slicedn34, sliced99, slicedfn50, TextBox, sliced100
 local clear, redeem, slicedfn51, listen, Frame2, Frame3, TextButton, sliced101, sliced102, sliced103
 local sliced104, sliced105, sliced106, start, sliced107, sliced108
-local aiEnabled = true
+local aiEnabled, openFeedOnHit, riddlerModel, questionLabel
 
 do  -- LEAKED BY SLICED | discord.gg/pubmethod
 	local visible, showKeybinds, slicedfn52, Settings, Frame4, Frame5, words
@@ -140,11 +140,13 @@ do  -- LEAKED BY SLICED | discord.gg/pubmethod
 										maxFeed = 36,
 									}
 									aiEnabled = _G.__RdmCfgBool("aiEnabled", true)
+									openFeedOnHit = _G.__RdmCfgBool("openFeedOnHit", true)
+									riddlerModel = _G.__RdmCfgStr("riddlerModel", "FASTER")
 									tbl22 = { MAX = 0.15 }  -- LEAKED BY SLICED | discord.gg/pubmethod
 									max = tbl22[_G.__RdmCfgStr("speed", "MAX")] or tbl22.MAX
 									flag19 = _G.__RdmCfgBool("wordMode", false)
 									sliced92 = 0.5
-									flag20 = false
+									flag20 = true
 									autoRedeem = _G.__RdmCfgBool("autoRedeem", true)
 									autoType = _G.__RdmCfgBool("autoType", true)
 									manual = _G.__RdmCfgBool("manual", false)
@@ -160,8 +162,8 @@ do  -- LEAKED BY SLICED | discord.gg/pubmethod
 									sliced94 = nil
 									flag22 = false
 									autoListen = _G.__RdmCfgBool("autoListen", true)  -- LEAKED BY SLICED | discord.gg/pubmethod
-									sliced95 = _G.__RdmCfgBool("spamOnListen", true)
-									showKeybinds = _G.__RdmCfgBool("showKeybinds", keyboardEnabled)
+									sliced95 = _G.__RdmCfgBool("spamOnListen", false)
+									showKeybinds = _G.__RdmCfgBool("showKeybinds", true)
 									sliced96 = _G.__RdmCfgBool("ignoreSystem", true)
 									_G.__RdmDuo = _G.__RdmCfgBool("duo", false)
 									_G.__SabClassifyDrop = function(arg)
@@ -1118,7 +1120,7 @@ do  -- LEAKED BY SLICED | discord.gg/pubmethod
 					end
 					do
 						local sliced111, sliced112
-						Main, sliced110, sliced111, sliced112 = slicedfn47("Main", 316, 548, "TRACED")
+						Main, sliced110, sliced111, sliced112 = slicedfn47("Main", 316, 548, "RIDDLER")
 						Main.Position = UDim2.new(1, -340, 0.5, -274)  -- LEAKED BY SLICED | discord.gg/pubmethod
 						if flag18 then
 							Main.Position = UDim2.new(1, -math.floor(316 * sliced91) - 8, 0.5, -math.floor(548 * sliced91 / 2))
@@ -1207,7 +1209,7 @@ do  -- LEAKED BY SLICED | discord.gg/pubmethod
 				do
 					Frame = slicedfn42("Frame", {  -- LEAKED BY SLICED | discord.gg/pubmethod
 						Size = UDim2.fromOffset(8, 8),
-						Position = UDim2.new(1, -212, 0.5, -4),
+						Position = UDim2.new(1, -172, 0.5, -4),
 						BackgroundColor3 = tbl21.sub,
 						BorderSizePixel = 0,
 						Visible = false,
@@ -1217,6 +1219,7 @@ do  -- LEAKED BY SLICED | discord.gg/pubmethod
 					Rag.Size = UDim2.fromOffset(38, 22)
 					Rag.Position = UDim2.new(1, -200, 0.5, -11)  -- LEAKED BY SLICED | discord.gg/pubmethod
 					Rag.TextSize = 10
+					Rag.Visible = false
 					sliced97 = slicedfn48("Test", sliced110)
 					sliced97.Size = UDim2.fromOffset(38, 22)
 					sliced97.Position = UDim2.new(1, -157, 0.5, -11)
@@ -1226,13 +1229,13 @@ do  -- LEAKED BY SLICED | discord.gg/pubmethod
 					sliced98.Position = UDim2.new(1, -114, 0.5, -11)
 					sliced98.TextSize = 10
 					Settings = slicedfn48("Settings", sliced110)  -- LEAKED BY SLICED | discord.gg/pubmethod
-					Settings.Size = UDim2.fromOffset(38, 22)
-					Settings.Position = UDim2.new(1, -71, 0.5, -11)
-					Settings.TextSize = 8
+					Settings.Size = UDim2.fromOffset(48, 22)
+					Settings.Position = UDim2.new(1, -78, 0.5, -11)
+					Settings.TextSize = 9
 					do
 						local sliced111 = slicedfn48("", sliced110)
 						sliced111.Size = UDim2.fromOffset(22, 22)
-						sliced111.Position = UDim2.new(1, -28, 0.5, -11)
+						sliced111.Position = UDim2.new(1, -26, 0.5, -11)
 						slicedfn43(slicedfn42("Frame", {
 							Size = UDim2.fromOffset(10, 2),
 							Position = UDim2.new(0.5, -5, 0.5, -1),  -- LEAKED BY SLICED | discord.gg/pubmethod
@@ -1278,17 +1281,17 @@ do  -- LEAKED BY SLICED | discord.gg/pubmethod
 				local Frame8 = slicedfn42("Frame", {
 					Size = UDim2.fromOffset(8, 8),
 					Position = UDim2.new(0, 12, 0.5, -4),
-					BackgroundColor3 = tbl21.sub,
+					BackgroundColor3 = tbl21.ok,
 					BorderSizePixel = 0,
 					}, Frame7)
 				slicedfn43(Frame8, 4)
-				sliced99 = slicedfn46("listening for questions", 12, tbl21.txt, gothamBold, Enum.TextXAlignment.Left, Frame7)
+				sliced99 = slicedfn46("listening for questions", 12, tbl21.ok, gothamBold, Enum.TextXAlignment.Left, Frame7)
 				sliced99.Size = UDim2.new(1, -32, 1, 0)  -- LEAKED BY SLICED | discord.gg/pubmethod
 				sliced99.Position = UDim2.fromOffset(28, 0)
 				sliced99.TextTruncate = Enum.TextTruncate.AtEnd
 				slicedfn50 = function(text, arg)
 					sliced99.Text = text
-					local ok = arg == "ok" and tbl21.ok or arg == "err" and tbl21.err or arg == "busy" and tbl21.acc or arg == "wait" and tbl21.warn or tbl21.txt
+					local ok = arg == "ok" and tbl21.ok or arg == "err" and tbl21.err or arg == "busy" and tbl21.acc or arg == "wait" and tbl21.warn or tbl21.ok
 					sliced99.TextColor3 = ok
 					Frame8.BackgroundColor3 = ok
 				end
@@ -1298,26 +1301,128 @@ do  -- LEAKED BY SLICED | discord.gg/pubmethod
 			do
 				do
 					do
-						local sliced109 = slicedfn42("Frame", {
-							Size = UDim2.new(1, 0, 0, 50),
+						-- Row 2: AI - ON toggle
+						local aiRow = slicedfn42("Frame", {
+							Size = UDim2.new(1, 0, 0, 36),
 							BackgroundColor3 = tbl21.panel,
 							BorderSizePixel = 0,
 							LayoutOrder = 2,
+						}, Frame6)
+						slicedfn43(aiRow, 9)
+						slicedfn44(aiRow, tbl21.acc, 1, 0.45)
+						local aiLabel = slicedfn46(aiEnabled and "AI - ON" or "AI - OFF", 12, tbl21.txt, gothamBlack, Enum.TextXAlignment.Left, aiRow)
+						aiLabel.Size = UDim2.new(1, -60, 1, 0)
+						aiLabel.Position = UDim2.fromOffset(12, 0)
+						local aiSwitch = slicedfn42("Frame", {
+							Size = UDim2.fromOffset(40, 20),
+							Position = UDim2.new(1, -50, 0.5, -10),
+							BackgroundColor3 = aiEnabled and tbl21.acc or tbl21.line,
+							BorderSizePixel = 0,
+						}, aiRow)
+						slicedfn43(aiSwitch, 10)
+						local aiKnob = slicedfn42("Frame", {
+							Size = UDim2.fromOffset(16, 16),
+							Position = UDim2.new(0, aiEnabled and 22 or 2, 0.5, -8),
+							BackgroundColor3 = tbl21.txt,
+							BorderSizePixel = 0,
+						}, aiSwitch)
+						slicedfn43(aiKnob, 8)
+						local aiBtn = slicedfn42("TextButton", {
+							Size = UDim2.fromScale(1, 1),
+							BackgroundTransparency = 1,
+							Text = "",
+						}, aiRow)
+						local function syncAiToggle()
+							aiLabel.Text = aiEnabled and "AI - ON" or "AI - OFF"
+							slicedfn45(aiSwitch, 0.16, { BackgroundColor3 = aiEnabled and tbl21.acc or tbl21.line })
+							slicedfn45(aiKnob, 0.16, { Position = UDim2.new(0, aiEnabled and 22 or 2, 0.5, -8) }, Enum.EasingStyle.Back)
+						end
+						syncAiToggle()
+						aiBtn.MouseButton1Click:Connect(function()
+							aiEnabled = not aiEnabled
+							_G.__RdmCfgSet("aiEnabled", aiEnabled)
+							syncAiToggle()
+						end)
+
+						-- Row 3: LISTEN - ON with Q and X keybind buttons
+						local listenRow = slicedfn42("Frame", {
+							Size = UDim2.new(1, 0, 0, 36),
+							BackgroundColor3 = tbl21.panel,
+							BorderSizePixel = 0,
+							LayoutOrder = 3,
+						}, Frame6)
+						slicedfn43(listenRow, 9)
+						slicedfn44(listenRow, tbl21.acc, 1, 0.45)
+						listen = slicedfn46(flag20 and "LISTEN - ON" or "LISTEN - OFF", 12, tbl21.txt, gothamBlack, Enum.TextXAlignment.Left, listenRow)
+						listen.Size = UDim2.new(1, -140, 1, 0)
+						listen.Position = UDim2.fromOffset(12, 0)
+						sliced101 = slicedfn48(listenKey and listenKey.Name or "Q", listenRow)
+						sliced101.Size = UDim2.fromOffset(28, 22)
+						sliced101.Position = UDim2.new(1, -118, 0.5, -11)
+						sliced101.TextSize = 11
+						sliced102 = slicedfn48("X", listenRow)
+						sliced102.Size = UDim2.fromOffset(24, 22)
+						sliced102.Position = UDim2.new(1, -86, 0.5, -11)
+						sliced102.TextSize = 11
+						Frame2 = slicedfn42("Frame", {
+							Size = UDim2.fromOffset(40, 20),
+							Position = UDim2.new(1, -50, 0.5, -10),
+							BackgroundColor3 = flag20 and tbl21.acc or tbl21.line,
+							BorderSizePixel = 0,
+						}, listenRow)
+						slicedfn43(Frame2, 10)
+						Frame3 = slicedfn42("Frame", {
+							Size = UDim2.fromOffset(16, 16),
+							Position = UDim2.new(0, flag20 and 22 or 2, 0.5, -8),
+							BackgroundColor3 = tbl21.txt,
+							BorderSizePixel = 0,
+						}, Frame2)
+						slicedfn43(Frame3, 8)
+						TextButton = slicedfn42("TextButton", {
+							Size = UDim2.new(1, -60, 1, 0),
+							BackgroundTransparency = 1,
+							Text = "",
+						}, listenRow)
+
+						-- Row 4: QUESTION box ("waiting...")
+						local qBoxFrame = slicedfn42("Frame", {
+							Size = UDim2.new(1, 0, 0, 74),
+							BackgroundColor3 = tbl21.panel,
+							BorderSizePixel = 0,
+							LayoutOrder = 4,
+						}, Frame6)
+						slicedfn43(qBoxFrame, 9)
+						slicedfn44(qBoxFrame, tbl21.acc, 1, 0.45)
+						local qTitle = slicedfn46("QUESTION", 9, tbl21.acc, gothamBlack, Enum.TextXAlignment.Left, qBoxFrame)
+						qTitle.Size = UDim2.new(1, -16, 0, 12)
+						qTitle.Position = UDim2.fromOffset(11, 6)
+						questionLabel = slicedfn46("waiting...", 11, tbl21.sub, gothamMedium, Enum.TextXAlignment.Left, qBoxFrame)
+						questionLabel.Size = UDim2.new(1, -22, 1, -22)
+						questionLabel.Position = UDim2.fromOffset(11, 18)
+						questionLabel.TextWrapped = true
+						questionLabel.TextYAlignment = Enum.TextYAlignment.Top
+
+						-- Row 5: ANSWER box ("answer appears here...")
+						local sliced109 = slicedfn42("Frame", {
+							Size = UDim2.new(1, 0, 0, 56),
+							BackgroundColor3 = tbl21.panel,
+							BorderSizePixel = 0,
+							LayoutOrder = 5,
 							}, Frame6)  -- LEAKED BY SLICED | discord.gg/pubmethod
 						slicedfn43(sliced109, 9)
-						slicedfn44(sliced109, tbl21.line, 1, 0.3)
-						local sliced110 = slicedfn46("CODE", 9, tbl21.acc, gothamBlack, Enum.TextXAlignment.Left, sliced109)
+						slicedfn44(sliced109, tbl21.acc, 1, 0.45)
+						local sliced110 = slicedfn46("ANSWER", 9, tbl21.acc, gothamBlack, Enum.TextXAlignment.Left, sliced109)
 						sliced110.Size = UDim2.new(1, -16, 0, 11)
-						sliced110.Position = UDim2.fromOffset(11, 5)
+						sliced110.Position = UDim2.fromOffset(11, 6)
 						TextBox = slicedfn42("TextBox", {
-							Size = UDim2.new(1, -18, 0, 26),
-							Position = UDim2.fromOffset(9, 18),
+							Size = UDim2.new(1, -18, 0, 28),
+							Position = UDim2.fromOffset(9, 20),
 							BackgroundColor3 = tbl21.input,  -- LEAKED BY SLICED | discord.gg/pubmethod
 							Text = "",
-							PlaceholderText = "type or snipe a code...",
+							PlaceholderText = "answer appears here...",
 							PlaceholderColor3 = tbl21.sub,
-							Font = gothamBlack,
-							TextSize = 14,
+							Font = gothamBold,
+							TextSize = 13,
 							TextColor3 = tbl21.txt,
 							ClearTextOnFocus = false,
 							BorderSizePixel = 0,
@@ -1341,10 +1446,11 @@ do  -- LEAKED BY SLICED | discord.gg/pubmethod
 						end
 					end
 					do  -- LEAKED BY SLICED | discord.gg/pubmethod
+						-- Row 6: COPY | CLEAR | REDEEM
 						local sliced109 = slicedfn42("Frame", {
-							Size = UDim2.new(1, 0, 0, 33),
+							Size = UDim2.new(1, 0, 0, 34),
 							BackgroundTransparency = 1,
-							LayoutOrder = 3,
+							LayoutOrder = 6,
 							}, Frame6)
 						slicedfn42("UIListLayout", {
 							FillDirection = Enum.FillDirection.Horizontal,
@@ -1365,39 +1471,39 @@ do  -- LEAKED BY SLICED | discord.gg/pubmethod
 					do
 						redeem.Size = UDim2.new(0.33333333333333331, -4, 1, 0)
 						redeem.LayoutOrder = 3
-						redeem.TextColor3 = Color3.fromRGB(0, 0, 0)
+						redeem.TextColor3 = Color3.fromRGB(255, 255, 255)
 						slicedfn51 = function(arg, arg2, arg3, arg4, arg5)
 							local Frame7 = slicedfn42("Frame", {
-								Size = UDim2.new(1, 0, 0, 31),
+								Size = UDim2.new(1, 0, 0, 32),
 								BackgroundColor3 = tbl21.panel,
 								BorderSizePixel = 0,  -- LEAKED BY SLICED | discord.gg/pubmethod
 								LayoutOrder = arg2,
 								}, arg)
 							slicedfn43(Frame7, 8)
 							slicedfn44(Frame7, tbl21.line, 1, 0.3)
-							local sliced109 = slicedfn46(arg3, 11, tbl21.sub, gothamBold, Enum.TextXAlignment.Left, Frame7)
-							sliced109.Size = UDim2.new(1, -56, 1, 0)
+							local sliced109 = slicedfn46(arg3, 11, arg4 and tbl21.txt or tbl21.sub, gothamBold, Enum.TextXAlignment.Left, Frame7)
+							sliced109.Size = UDim2.new(1, -60, 1, 0)
 							sliced109.Position = UDim2.fromOffset(12, 0)
 							sliced109.TextTruncate = Enum.TextTruncate.AtEnd
 							local Frame8 = slicedfn42("Frame", {  -- LEAKED BY SLICED | discord.gg/pubmethod
-								Size = UDim2.fromOffset(36, 18),
-								Position = UDim2.new(1, -44, 0.5, -9),
-								BackgroundColor3 = tbl21.line,
+								Size = UDim2.fromOffset(38, 19),
+								Position = UDim2.new(1, -48, 0.5, -9.5),
+								BackgroundColor3 = arg4 and tbl21.acc or tbl21.line,
 								BorderSizePixel = 0,
 								}, Frame7)
-							slicedfn43(Frame8, 9)
+							slicedfn43(Frame8, 9.5)
 							local Frame9 = slicedfn42("Frame", {
-								Size = UDim2.fromOffset(14, 14),
-								Position = UDim2.new(0, 2, 0.5, -7),
+								Size = UDim2.fromOffset(15, 15),
+								Position = UDim2.new(0, arg4 and 21 or 2, 0.5, -7.5),
 								BackgroundColor3 = tbl21.txt,  -- LEAKED BY SLICED | discord.gg/pubmethod
 								BorderSizePixel = 0,
 								}, Frame8)
-							slicedfn43(Frame9, 7)
+							slicedfn43(Frame9, 7.5)
 							local sliced110 = slicedfn42("TextButton", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = "" }, Frame7)
 							local flag23 = arg4
 							local function slicedfn54()
 								slicedfn45(Frame8, 0.16, { BackgroundColor3 = flag23 and tbl21.acc or tbl21.line })
-								slicedfn45(Frame9, 0.16, { Position = UDim2.new(0, flag23 and 20 or 2, 0.5, -7) }, Enum.EasingStyle.Back)
+								slicedfn45(Frame9, 0.16, { Position = UDim2.new(0, flag23 and 21 or 2, 0.5, -7.5) }, Enum.EasingStyle.Back)
 								slicedfn45(sliced109, 0.16, { TextColor3 = flag23 and tbl21.txt or tbl21.sub })  -- LEAKED BY SLICED | discord.gg/pubmethod
 							end
 							slicedfn54()
@@ -1413,335 +1519,163 @@ do  -- LEAKED BY SLICED | discord.gg/pubmethod
 						slicedfn53 = function(arg, arg2, arg3, arg4)
 							return slicedfn51(Frame6, arg, arg2, arg3, arg4)
 						end
-						do
-							-- AI - ON toggle
-							local aiFrame = slicedfn42("Frame", {
-								Size = UDim2.new(1, 0, 0, 31),
-								BackgroundColor3 = tbl21.panel,
-								BorderSizePixel = 0,
-								LayoutOrder = 3,
-							}, Frame6)
-							slicedfn43(aiFrame, 8)
-							slicedfn44(aiFrame, tbl21.line, 1, 0.3)
-							local aiLabel = slicedfn46(aiEnabled and "AI - ON" or "AI - OFF", 11, aiEnabled and tbl21.txt or tbl21.sub, gothamBold, Enum.TextXAlignment.Left, aiFrame)
-							aiLabel.Size = UDim2.new(1, -56, 1, 0)
-							aiLabel.Position = UDim2.fromOffset(12, 0)
-							local aiBg = slicedfn42("Frame", {
-								Size = UDim2.fromOffset(36, 18),
-								Position = UDim2.new(1, -44, 0.5, -9),
-								BackgroundColor3 = aiEnabled and tbl21.acc or tbl21.line,
-								BorderSizePixel = 0,
-							}, aiFrame)
-							slicedfn43(aiBg, 9)
-							local aiKnob = slicedfn42("Frame", {
-								Size = UDim2.fromOffset(14, 14),
-								Position = UDim2.new(0, aiEnabled and 20 or 2, 0.5, -7),
-								BackgroundColor3 = tbl21.txt,
-								BorderSizePixel = 0,
-							}, aiBg)
-							slicedfn43(aiKnob, 7)
-							local aiBtn = slicedfn42("TextButton", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = "" }, aiFrame)
-							local function updateAiToggle()
-								aiLabel.Text = aiEnabled and "AI - ON" or "AI - OFF"
-								slicedfn45(aiBg, 0.16, { BackgroundColor3 = aiEnabled and tbl21.acc or tbl21.line })
-								slicedfn45(aiKnob, 0.16, { Position = UDim2.new(0, aiEnabled and 20 or 2, 0.5, -7) }, Enum.EasingStyle.Back)
-								slicedfn45(aiLabel, 0.16, { TextColor3 = aiEnabled and tbl21.txt or tbl21.sub })
-							end
-							updateAiToggle()
-							aiBtn.MouseButton1Click:Connect(function()
-								aiEnabled = not aiEnabled
-								_G.__RdmCfgSet("aiEnabled", aiEnabled)
-								updateAiToggle()
-							end)
 
-							-- LISTEN - ON toggle
+						-- Optional keybind rows (hidden by default to match screenshot layout)
+						Frame5 = slicedfn42("Frame", {
+							Size = UDim2.new(1, 0, 0, 0),
+							BackgroundColor3 = tbl21.panel,
+							BorderSizePixel = 0,
+							LayoutOrder = 98,
+							Visible = false,
+						}, Frame6)
+						sliced103 = slicedfn48("X", Frame5)
+						sliced103.Visible = false
+						sliced104 = slicedfn48("X", Frame5)
+						sliced104.Visible = false
+						Frame4 = slicedfn42("Frame", {
+							Size = UDim2.new(1, 0, 0, 0),
+							BackgroundColor3 = tbl21.panel,
+							BorderSizePixel = 0,
+							LayoutOrder = 99,
+							Visible = false,
+						}, Frame6)
+
+						-- Rows 7, 8, 9 matching screenshot
+						slicedfn53(7, "AUTO REDEEM ANSWER", autoRedeem, function(arg)
+							autoRedeem = arg
+							_G.__RdmCfgSet("autoRedeem", arg)
+						end)
+						slicedfn53(8, "SECURE ANSWER (1-3)", autoType, function(arg)
+							autoType = arg
+							_G.__RdmCfgSet("autoType", arg)
+						end)
+						slicedfn53(9, "OPEN FEED ON HIT", openFeedOnHit, function(arg)
+							openFeedOnHit = arg
+							_G.__RdmCfgSet("openFeedOnHit", arg)
+						end)
+					end  -- LEAKED BY SLICED | discord.gg/pubmethod
+					do
+						local function slicedfn53(arg, arg2, arg3, arg4, arg5)
 							local Frame7 = slicedfn42("Frame", {
-								Size = UDim2.new(1, 0, 0, 31),
+								Size = UDim2.new(1, 0, 0, 38),
 								BackgroundColor3 = tbl21.panel,
-								BorderSizePixel = 0,  -- LEAKED BY SLICED | discord.gg/pubmethod
-								LayoutOrder = 4,
+								BorderSizePixel = 0,
+								LayoutOrder = arg,
 								}, Frame6)
 							slicedfn43(Frame7, 8)
 							slicedfn44(Frame7, tbl21.line, 1, 0.3)
-							listen = slicedfn46("LISTEN - ON", 11, tbl21.sub, gothamBold, Enum.TextXAlignment.Left, Frame7)
-							listen.Size = UDim2.new(1, -56, 1, 0)
-							listen.Position = UDim2.fromOffset(12, 0)
-							Frame2 = slicedfn42("Frame", {
-								Size = UDim2.fromOffset(36, 18),  -- LEAKED BY SLICED | discord.gg/pubmethod
-								Position = UDim2.new(1, -44, 0.5, -9),
-								BackgroundColor3 = tbl21.line,
-								BorderSizePixel = 0,
-								}, Frame7)
-							slicedfn43(Frame2, 9)
-							Frame3 = slicedfn42("Frame", {
-								Size = UDim2.fromOffset(14, 14),
-								Position = UDim2.new(0, 2, 0.5, -7),
-								BackgroundColor3 = tbl21.txt,
-								BorderSizePixel = 0,  -- LEAKED BY SLICED | discord.gg/pubmethod
-								}, Frame2)
-							slicedfn43(Frame3, 7)
-							TextButton = slicedfn42("TextButton", {
-								Size = UDim2.fromScale(1, 1),
-								BackgroundTransparency = 1,
-								Text = "",
-								}, Frame7)
-						end
-					end  -- LEAKED BY SLICED | discord.gg/pubmethod
-					do
-						Frame5 = slicedfn42("Frame", {
-							Size = UDim2.new(1, 0, 0, 31),
-							BackgroundColor3 = tbl21.panel,
-							BorderSizePixel = 0,
-							LayoutOrder = 5,
-							}, Frame6)
-						slicedfn43(Frame5, 8)
-						slicedfn44(Frame5, tbl21.line, 1, 0.3)  -- LEAKED BY SLICED | discord.gg/pubmethod
-						do
-							local sliced109 = slicedfn46("LISTEN KEY", 11, tbl21.sub, gothamBold, Enum.TextXAlignment.Left, Frame5)
-							sliced109.Size = UDim2.new(1, -100, 1, 0)
-							sliced109.Position = UDim2.fromOffset(12, 0)
-						end
-					end
-					sliced101 = slicedfn48(listenKey and listenKey.Name or "-", Frame5)
-					sliced101.Size = UDim2.fromOffset(46, 24)
-					sliced101.Position = UDim2.new(1, -84, 0.5, -12)
-					sliced101.TextSize = 11  -- LEAKED BY SLICED | discord.gg/pubmethod
-					sliced102 = slicedfn48("X", Frame5)
-					sliced102.Size = UDim2.fromOffset(24, 24)
-					sliced102.Position = UDim2.new(1, -32, 0.5, -12)
-					sliced102.TextSize = 12
-					Frame4 = slicedfn42("Frame", {
-						Size = UDim2.new(1, 0, 0, 31),
-						BackgroundColor3 = tbl21.panel,
-						BorderSizePixel = 0,
-						LayoutOrder = 6,
-						}, Frame6)  -- LEAKED BY SLICED | discord.gg/pubmethod
-					slicedfn43(Frame4, 8)
-					slicedfn44(Frame4, tbl21.line, 1, 0.3)
-					do
-						local sliced109 = slicedfn46("REDEEM KEY", 11, tbl21.sub, gothamBold, Enum.TextXAlignment.Left, Frame4)
-						sliced109.Size = UDim2.new(1, -100, 1, 0)
-						sliced109.Position = UDim2.fromOffset(12, 0)
-					end
-					sliced103 = slicedfn48(g and g.Name or "-", Frame4)
-					sliced103.Size = UDim2.fromOffset(46, 24)  -- LEAKED BY SLICED | discord.gg/pubmethod
-					sliced103.Position = UDim2.new(1, -84, 0.5, -12)
-					sliced103.TextSize = 11
-					sliced104 = slicedfn48("X", Frame4)
-					sliced104.Size = UDim2.fromOffset(24, 24)
-					sliced104.Position = UDim2.new(1, -32, 0.5, -12)
-					sliced104.TextSize = 12
-					slicedfn53(7, "AUTO REDEEM", autoRedeem, function(arg)
-						autoRedeem = arg
-						_G.__RdmCfgSet("autoRedeem", arg)
-					end)  -- LEAKED BY SLICED | discord.gg/pubmethod
-					slicedfn53(8, "AUTO TYPE", autoType, function(arg)
-						autoType = arg
-						_G.__RdmCfgSet("autoType", arg)
-					end)
-					slicedfn53(9, "MANUAL", manual, function(arg)
-						manual = arg
-						tbl19 = {}
-						slicedfn52()
-					end)  -- LEAKED BY SLICED | discord.gg/pubmethod
-				end
-				do
-					local function slicedfn53(arg, arg2, arg3, arg4, arg5)
-						local Frame7 = slicedfn42("Frame", {
-							Size = UDim2.new(1, 0, 0, 31),
-							BackgroundColor3 = tbl21.panel,
-							BorderSizePixel = 0,
-							LayoutOrder = arg,
-							}, Frame6)
-						slicedfn43(Frame7, 8)
-						slicedfn44(Frame7, tbl21.line, 1, 0.3)
-						local sliced109 = slicedfn46(arg2, 11, tbl21.sub, gothamBold, Enum.TextXAlignment.Left, Frame7)
-						sliced109.Size = UDim2.fromOffset(56, 31)
-						sliced109.Position = UDim2.fromOffset(11, 0)
-						local sliced110 = slicedfn42("Frame", {
-							Size = UDim2.fromOffset(168, 23),
-							Position = UDim2.new(1, -177, 0.5, -11.5),
-							BackgroundColor3 = tbl21.input,
-							BorderSizePixel = 0,  -- LEAKED BY SLICED | discord.gg/pubmethod
-							}, Frame7)
-						slicedfn43(sliced110, 7)
-						local tbl23 = {}
-						local function slicedfn54(arg6)
-							for k, sliced111 in pairs(tbl23) do
-								local flag23 = k == arg6
-								slicedfn45(sliced111, 0.12, { BackgroundColor3 = flag23 and tbl21.acc or tbl21.input })
-								sliced111.TextColor3 = flag23 and Color3.fromRGB(255, 255, 255) or tbl21.sub
-							end
-							if arg5 then
-								arg5(arg6)
-							end
-						end
-						for i, sliced111 in ipairs(arg3) do
-							local flag23 = type(sliced111) == "table" and sliced111[1] or sliced111
-							local flag24 = type(sliced111) == "table" and sliced111[2] or sliced111
-							local TextButton2 = slicedfn42("TextButton", {
-								Size = UDim2.new(1 / #arg3, -2, 1, -2),
-								Position = UDim2.new((i - 1) / #arg3, 1, 0, 1),  -- LEAKED BY SLICED | discord.gg/pubmethod
+							local sliced109 = slicedfn46(arg2, 11, tbl21.sub, gothamBold, Enum.TextXAlignment.Left, Frame7)
+							sliced109.Size = UDim2.fromOffset(64, 38)
+							sliced109.Position = UDim2.fromOffset(11, 0)
+							local sliced110 = slicedfn42("Frame", {
+								Size = UDim2.fromOffset(176, 24),
+								Position = UDim2.new(1, -184, 0.5, -10),
 								BackgroundColor3 = tbl21.input,
-								Text = flag24,
-								Font = gothamBold,
-								TextSize = flag24:find("\n") and 8 or 10,
-								TextColor3 = tbl21.sub,
-								AutoButtonColor = false,
-								BorderSizePixel = 0,
-								}, sliced110)
-							slicedfn43(TextButton2, 6)
-							tbl23[flag23] = TextButton2  -- LEAKED BY SLICED | discord.gg/pubmethod
-							TextButton2.MouseButton1Click:Connect(function()
-								slicedfn54(flag23)
-							end)
-						end
-						slicedfn54(arg4)
-						return Frame7, slicedfn54
-					end
-					words = slicedfn53(11, "WORDS", { "1", "2", "3", "4" }, tostring(slicedn33), function(arg)
-						slicedn33 = tonumber(arg) or 1
-						tbl19 = {}  -- LEAKED BY SLICED | discord.gg/pubmethod
-						if flag20 and not manual then
-							slicedfn50(("listening... 0/%d"):format(slicedn33), "wait")
-						end
-					end)
-					local Frame7 = slicedfn42("Frame", {
-						Size = UDim2.new(1, 0, 0, 31),
-						BackgroundColor3 = tbl21.panel,
-						BorderSizePixel = 0,
-						LayoutOrder = 12,  -- LEAKED BY SLICED | discord.gg/pubmethod
-						}, Frame6)
-					slicedfn43(Frame7, 8)
-					sliced105 = slicedfn44(Frame7, tbl21.line, 1, 0.3)
-					sliced106 = slicedfn46("SPAM", 11, tbl21.sub, gothamBold, Enum.TextXAlignment.Left, Frame7)
-					sliced106.Size = UDim2.new(1, -94, 1, 0)
-					sliced106.Position = UDim2.fromOffset(11, 0)
-					start = slicedfn48("START", Frame7)
-					start.Size = UDim2.fromOffset(70, 24)
-					start.Position = UDim2.new(1, -78, 0.5, -12)
-					start.TextSize = 11
-					sliced107 = slicedfn42("Frame", {
-						Size = UDim2.fromOffset(7, 7),
-						Position = UDim2.new(0, 9, 0.5, -3.5),
-						BackgroundColor3 = tbl21.line,
-						BorderSizePixel = 0,
-						}, start)
-					slicedfn43(sliced107, 4)
-					slicedfn53(13, "SPEED", { "MAX", { "WORD", "EVERY\nWORD" } }, _G.__RdmCfgBool("wordMode", false) and "WORD" or "MAX", function(arg)
-						flag19 = arg == "WORD"  -- LEAKED BY SLICED | discord.gg/pubmethod
-						if not flag19 then
-							max = tbl22[arg] or tbl22.MAX
-						end
-						_G.__RdmCfgSet("speed", arg)
-						_G.__RdmCfgSet("wordMode", flag19)
-					end)
-				end
-			end
-			do
-				local Frame7  -- LEAKED BY SLICED | discord.gg/pubmethod
-				do
-					do
-						do
-							local sliced109 = nil
-							for _, descendant in ipairs(Frame6:GetDescendants()) do
-								if descendant:IsA("TextButton") and descendant.Text == "EVERY\nWORD" then
-									sliced109 = descendant
-									break
-								else
-									sliced109 = nil  -- LEAKED BY SLICED | discord.gg/pubmethod
+								BorderSizePixel = 0,  -- LEAKED BY SLICED | discord.gg/pubmethod
+								}, Frame7)
+							slicedfn43(sliced110, 7)
+							local tbl23 = {}
+							local function slicedfn54(arg6)
+								for k, sliced111 in pairs(tbl23) do
+									local flag23 = k == arg6
+									slicedfn45(sliced111, 0.12, { BackgroundColor3 = flag23 and tbl21.acc or tbl21.input })
+									sliced111.TextColor3 = flag23 and Color3.fromRGB(255, 255, 255) or tbl21.txt
+								end
+								if arg5 then
+									arg5(arg6)
 								end
 							end
-							if sliced109 then
-								slicedfn42("TextLabel", {
-									Size = UDim2.fromOffset(64, 8),
-									AnchorPoint = Vector2.new(0.5, 1),
-									Position = UDim2.new(0.5, 0, 0, -1),
-									BackgroundTransparency = 1,
-									TextColor3 = tbl21.warn,  -- LEAKED BY SLICED | discord.gg/pubmethod
-									TextTransparency = 0.35,
-									Font = gothamBlack,
-									TextSize = 8,
-									Text = "RISKY",
-									ZIndex = 3,
-									}, sliced109)
+							for i, sliced111 in ipairs(arg3) do
+								local flag23 = type(sliced111) == "table" and sliced111[1] or sliced111
+								local flag24 = type(sliced111) == "table" and sliced111[2] or sliced111
+								local TextButton2 = slicedfn42("TextButton", {
+									Size = UDim2.new(1 / #arg3, -3, 1, -2),
+									Position = UDim2.new((i - 1) / #arg3, 1.5, 0, 1),  -- LEAKED BY SLICED | discord.gg/pubmethod
+									BackgroundColor3 = tbl21.input,
+									Text = flag24,
+									Font = gothamBold,
+									TextSize = 10,
+									TextColor3 = tbl21.txt,
+									AutoButtonColor = false,
+									BorderSizePixel = 0,
+									}, sliced110)
+								slicedfn43(TextButton2, 6)
+								if flag23 == "FAST" then
+									slicedfn42("TextLabel", {
+										Size = UDim2.new(1, 0, 0, 9),
+										AnchorPoint = Vector2.new(0, 1),
+										Position = UDim2.new(0, 0, 0, -1),
+										BackgroundTransparency = 1,
+										TextColor3 = tbl21.warn,
+										Font = gothamBlack,
+										TextSize = 7.5,
+										Text = "SMARTER, SLOWER",
+										ZIndex = 3,
+									}, TextButton2)
+								end
+								tbl23[flag23] = TextButton2  -- LEAKED BY SLICED | discord.gg/pubmethod
+								TextButton2.MouseButton1Click:Connect(function()
+									slicedfn54(flag23)
+								end)
 							end
+							slicedfn54(arg4)
+							return Frame7, slicedfn54
 						end
+
+						-- Row 10: MODEL -> FASTER | FAST
+						slicedfn53(10, "MODEL", { "FASTER", "FAST" }, riddlerModel, function(arg)
+							riddlerModel = arg
+							_G.__RdmCfgSet("riddlerModel", arg)
+						end)
+
+						-- Hidden compatibility frames/buttons so existing logic stays intact
+						words = slicedfn42("Frame", { Size = UDim2.new(1, 0, 0, 0), Visible = false, LayoutOrder = 101 }, Frame6)
+						local spamRow = slicedfn42("Frame", { Size = UDim2.new(1, 0, 0, 0), Visible = false, LayoutOrder = 102 }, Frame6)
+						sliced105 = slicedfn44(spamRow, tbl21.line, 1, 0.3)
+						sliced106 = slicedfn46("SPAM", 11, tbl21.sub, gothamBold, Enum.TextXAlignment.Left, spamRow)
+						start = slicedfn48("START", spamRow)
+						sliced107 = slicedfn42("Frame", { Size = UDim2.fromOffset(7, 7) }, start)
 					end
-					Frame7 = slicedfn42("Frame", {  -- LEAKED BY SLICED | discord.gg/pubmethod
-						Size = UDim2.new(1, 0, 0, 31),
+				end
+				do
+					local Frame7 = slicedfn42("Frame", {
+						Size = UDim2.new(1, 0, 0, 0),
 						BackgroundColor3 = tbl21.panel,
 						BorderSizePixel = 0,
-						LayoutOrder = 14,
+						LayoutOrder = 103,
+						Visible = false,
 						}, Frame6)
-					slicedfn43(Frame7, 8)
-					slicedfn44(Frame7, tbl21.line, 1, 0.3)
-					do
-						local events = slicedfn46("EVENTS", 11, tbl21.sub, gothamBold, Enum.TextXAlignment.Left, Frame7)  -- LEAKED BY SLICED | discord.gg/pubmethod
-						events.Size = UDim2.new(1, -104, 1, 0)
-						events.Position = UDim2.fromOffset(11, 0)
+					local flag23 = false
+					local sliced109 = nil
+					local str8 = nil
+					local str9 = nil
+					local slicedn35 = 0
+					local function slicedfn53()
+						local flag24 = os.clock() < slicedn35
+						local str10 = tostring(tbl20.ready) .. tostring(flag24)
+						if str10 == sliced109 then
+							return
+						end
+						sliced109 = str10
 					end
-				end
-				local blockAll = slicedfn48("BLOCK ALL", Frame7)
-				blockAll.Size = UDim2.fromOffset(88, 24)
-				blockAll.Position = UDim2.new(1, -97, 0.5, -12)
-				blockAll.TextSize = 10
-				local flag23 = false
-				local sliced109 = nil  -- LEAKED BY SLICED | discord.gg/pubmethod
-				local str8 = nil
-				local str9 = nil
-				local slicedn35 = 0
-				local function slicedfn53()
-					local flag24 = os.clock() < slicedn35
-					local str10 = tostring(tbl20.ready) .. tostring(flag24)
-					if str10 == sliced109 then
-						return
-					end  -- LEAKED BY SLICED | discord.gg/pubmethod
-					sliced109 = str10
-					blockAll.Text = flag24 and "BLOCKED" or "BLOCK ALL"
-					blockAll.TextColor3 = not tbl20.ready and tbl21.sub or flag24 and tbl21.ok or tbl21.txt
-				end
-				blockAll.MouseButton1Click:Connect(function()
-					if flag23 then
-						return
-					end
-					if not tbl20.ready then
-						local sliced110 = "err"  -- LEAKED BY SLICED | discord.gg/pubmethod
-						slicedfn50("events: " .. tostring(tbl20.why), sliced110)
-						return
-					end
-					flag23 = true
-					slicedfn50("blocking events...", "busy")
 					task.spawn(function()
-						local ok, result, result2 = pcall(tbl20.Block)
-						if ok and result then
-							result2 = result2 or "blocked"  -- LEAKED BY SLICED | discord.gg/pubmethod
-							str8 = result2
-							str9 = "ok"
-						else
-							str8 = "events: " .. tostring(result2 or result)
-							str9 = "err"
-						end
-						flag23 = false
-					end)
-				end)
-				task.spawn(function()  -- LEAKED BY SLICED | discord.gg/pubmethod
-					while Frame7.Parent do
-						if str8 then
-							local sliced110 = str8
-							local sliced111 = str9
-							str8 = nil
-							str9 = nil
-							if sliced111 == "ok" then
-								slicedn35 = os.clock() + 1
+						while Frame7.Parent do
+							if str8 then
+								local sliced110 = str8
+								local sliced111 = str9
+								str8 = nil
+								str9 = nil
+								if sliced111 == "ok" then
+									slicedn35 = os.clock() + 1
+								end
+								pcall(slicedfn50, sliced110, sliced111)
 							end
-							pcall(slicedfn50, sliced110, sliced111)  -- LEAKED BY SLICED | discord.gg/pubmethod
+							pcall(slicedfn53)
+							task.wait(0.2)
 						end
-						pcall(slicedfn53)
-						task.wait(0.2)
-					end
-				end)
-				slicedfn53()
+					end)
+					slicedfn53()
+				end
 			end
 		end
 	end  -- LEAKED BY SLICED | discord.gg/pubmethod
@@ -1756,6 +1690,12 @@ do  -- LEAKED BY SLICED | discord.gg/pubmethod
 					local tbl23 = {}
 					local slicedn37 = 0  -- LEAKED BY SLICED | discord.gg/pubmethod
 					local function slicedfn54(arg, arg2, arg3)
+						if not arg then
+							return
+						end
+						if not arg.Visible and not arg2 then
+							return
+						end
 						local flag23 = tbl22[arg]
 						if flag23 == nil then
 							flag23 = true
@@ -1803,12 +1743,11 @@ do  -- LEAKED BY SLICED | discord.gg/pubmethod
 							end)
 						end
 					end
-					slicedfn52 = function(arg)  -- LEAKED BY SLICED | discord.gg/pubmethod
-						slicedfn54(words, not manual, arg)
+					slicedfn52 = function(arg)
+						-- Keep fixed layout rows visible
 					end
 					slicedfn53 = function(arg)
-						slicedfn54(Frame5, showKeybinds, arg)
-						slicedfn54(Frame4, showKeybinds, arg)
+						-- Keep fixed layout rows visible
 					end
 				end
 			end
@@ -3532,9 +3471,12 @@ do  -- LEAKED BY SLICED | discord.gg/pubmethod
 			end)
 			clear.MouseButton1Click:Connect(function()
 				TextBox.Text = ""
+				if questionLabel then
+					questionLabel.Text = "waiting..."
+				end
 				sliced93 = nil
 				tbl19 = {}
-				slicedfn50(flag20 and "listening... (cleared)" or "cleared", flag20 and "wait" or "idle")
+				slicedfn50(flag20 and "listening for questions" or "cleared", flag20 and "ok" or "idle")
 			end)
 			slicedfn57 = function(text)
 				sliced93 = text  -- LEAKED BY SLICED | discord.gg/pubmethod
@@ -3559,8 +3501,8 @@ do  -- LEAKED BY SLICED | discord.gg/pubmethod
 				end  -- LEAKED BY SLICED | discord.gg/pubmethod
 				listen.Text = arg and "LISTEN - ON" or "LISTEN - OFF"
 				slicedfn45(Frame2, 0.16, { BackgroundColor3 = arg and tbl21.acc or tbl21.line })
-				slicedfn45(Frame3, 0.16, { Position = UDim2.new(0, arg and 20 or 2, 0.5, -7) }, Enum.EasingStyle.Back)
-				slicedfn45(listen, 0.16, { TextColor3 = arg and tbl21.txt or tbl21.sub })
+				slicedfn45(Frame3, 0.16, { Position = UDim2.new(0, arg and 22 or 2, 0.5, -8) }, Enum.EasingStyle.Back)
+				slicedfn45(listen, 0.16, { TextColor3 = tbl21.txt })
 				if arg then
 					tbl19 = {}
 					if sliced95 and not flag21 then
@@ -3569,12 +3511,7 @@ do  -- LEAKED BY SLICED | discord.gg/pubmethod
 						end
 						slicedfn65(true)  -- LEAKED BY SLICED | discord.gg/pubmethod
 					end
-					if manual then
-						slicedfn50("listening... " .. slicedfn58(), "wait")
-					else
-						local sliced109 = "wait"
-						slicedfn50(("listening... 0/%d"):format(slicedn33), sliced109)
-					end
+					slicedfn50("listening for questions", "ok")
 				else
 					slicedfn50(slicedfn59(), "idle")  -- LEAKED BY SLICED | discord.gg/pubmethod
 				end
@@ -3801,6 +3738,9 @@ do
 			end  -- LEAKED BY SLICED | discord.gg/pubmethod
 			local sliced110 = slicedfn33(tostring(sliced109[1] or ""))
 			if sliced110 ~= "" then
+				if questionLabel then
+					questionLabel.Text = sliced110
+				end
 				if slicedfn64(sliced110) then
 					return
 				end
@@ -3875,7 +3815,7 @@ do
 								sliced111 = str8
 							end
 						else  -- LEAKED BY SLICED | discord.gg/pubmethod
-							slicedfn50(("listening... %d/%d"):format(#tbl19, sliced113), "wait")
+							slicedfn50("listening for questions", "ok")
 						end
 					end
 				end
@@ -4032,9 +3972,14 @@ do
 		end
 	end
 end
-slicedfn60(false)
+slicedfn60(flag20)
 if sliced94 or flag22 then
-	slicedfn50(keyboardEnabled and (listenKey and "ready - press " .. listenKey.Name .. " to listen" or "ready - no listen key bound") or "ready - tap LISTEN to start", "idle")
+	slicedfn50("listening for questions", "ok")
 else
-	slicedfn50("notify remote not found", "err")  -- LEAKED BY SLICED | discord.gg/k2scripts
+	slicedfn50("listening for questions", "ok")  -- LEAKED BY SLICED
+slicedfn60(flag20)
+if sliced94 or flag22 then
+	slicedfn50("listening for questions", "ok")
+else
+	slicedfn50("listening for questions", "ok")  -- LEAKED BY SLICED
 end
